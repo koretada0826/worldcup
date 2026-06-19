@@ -36,10 +36,9 @@ The Odds API キー: https://the-odds-api.com で無料登録（500回/月）。
 
 `gunicorn` + `Procfile` + `render.yaml` 同梱。**ボタン1つでデプロイ**できます。
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/USERNAME/REPO)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/koretada0826/worldcup)
 
-↑ GitHub にプッシュ後、URL の `USERNAME/REPO` を自分のものに書き換えると、
-このボタンを押すだけで Render が自動構築します（環境変数 `ODDS_API_KEY` だけ入力）。
+↑ このボタンを押すだけで Render が自動構築します（環境変数 `ODDS_API_KEY` だけ入力）。
 
 手動でやる場合:
 1. このリポジトリを GitHub にプッシュ
