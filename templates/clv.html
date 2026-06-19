@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLV採点 — WINNER 期待値ツール</title>
+<style>
+  :root{--bg:#0f1419;--card:#1a2129;--line:#2b3540;--fg:#e6edf3;--mut:#8b98a5;
+        --good:#2ea043;--bad:#d2603a;--accent:#4493f8;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,"Hiragino Kaku Gothic ProN",sans-serif}
+  header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0}
+  header a{color:var(--mut);text-decoration:none;font-size:13px}
+  header a:hover{color:var(--accent)}
+  .wrap{max-width:760px;margin:0 auto;padding:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:18px}
+  label{display:block;color:var(--mut);font-size:12px;margin:0 0 4px}
+  textarea{width:100%;min-height:120px;background:#0c0f14;color:var(--fg);border:1px solid var(--line);
+           border-radius:8px;padding:10px;font:12px/1.5 ui-monospace,Menlo,monospace;resize:vertical}
+  button{background:var(--accent);color:#fff;border:0;border-radius:7px;padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer;margin-top:12px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  thead th{color:var(--mut);font-weight:600;font-size:11px}
+  .pos{color:var(--good)} .neg{color:var(--bad)}
+  .summary{font-size:16px} .summary b{font-size:20px}
+  .note{color:var(--mut);font-size:12px;margin-top:8px}
+  .err{color:var(--bad);background:rgba(210,96,58,.1);padding:10px;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎯 CLV採点<span style="color:var(--mut);font-weight:400">（クロージングラインバリュー）</span></h1>
+  <a href="/">EV判定</a><a href="/clv">CLV採点</a>
+  <span style="color:var(--mut);font-size:12px">勝敗ではなく「買値 vs 締切値」で、運抜きに自分が+EVかを採点</span>
+</header>
+
+<div class="wrap">
+<form method="post">
+  <div class="card">
+    <label>CSV（label,bet_odds,close_odds）— 買った時のオッズと締切直前のオッズ</label>
+    <textarea name="clv">{{ clv_text }}</textarea>
+    <button type="submit">CLVを採点</button>
+  </div>
+</form>
+
+{% if err %}<div class="card err">エラー: {{ err }}</div>{% endif %}
+
+{% if submitted and not err %}
+  <div class="card">
+    <table>
+      <thead><tr><th>試合/買い目</th><th>買値</th><th>締切値</th><th>CLV</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr><td>{{ r.label }}</td><td>{{ '%.2f'|format(r.bet) }}</td><td>{{ '%.2f'|format(r.close) }}</td>
+            <td class="{{ 'pos' if r.clv>0 else 'neg' }}">{{ '%+.1f'|format(r.clv*100) }}%</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if avg is not none %}
+  <div class="card summary">
+    平均CLV <b class="{{ 'pos' if avg>0 else 'neg' }}">{{ '%+.2f'|format(avg*100) }}%</b>
+    <div class="note">
+      {{ 'プラス=締切で価格が自分有利に動いた=長期的に勝っている兆候。' if avg>0 else 'マイナス=負け筋。手法を見直す。' }}
+      結果が外れてもCLVが+なら“正しい賭け”。勝敗ではなくこれで自分を採点する。
+    </div>
+  </div>
+  {% endif %}
+{% endif %}
+</div>
+</body>
+</html>

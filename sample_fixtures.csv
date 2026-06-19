@@ -1,0 +1,17 @@
+home,away,winner_H,winner_D,winner_A,sharp_H,sharp_D,sharp_A
+Brazil,France,0.64,3.15,9.01,1.22,6.05,17.33
+Brazil,Argentina,0.74,2.08,5.79,1.43,4.01,11.13
+Brazil,England,0.63,3.42,9.28,1.20,6.57,17.85
+Brazil,Spain,1.40,2.64,8.58,1.28,5.08,16.49
+Brazil,Germany,0.58,4.17,20.70,1.12,8.02,39.80
+Brazil,Japan,0.62,3.14,13.01,1.20,6.03,25.02
+Brazil,Croatia,0.52,15.05,72.71,1.00,28.94,139.82
+France,Argentina,1.14,1.42,2.37,2.20,2.74,4.56
+France,England,0.90,1.83,2.91,1.73,3.52,5.59
+France,Spain,0.96,1.57,3.07,1.85,3.02,5.90
+France,Germany,1.60,1.94,5.86,1.46,3.72,11.28
+France,Japan,0.86,1.68,4.25,1.65,3.23,8.16
+France,Croatia,1.28,3.84,10.98,1.17,7.39,21.12
+Argentina,England,0.87,1.99,2.85,1.68,3.82,5.48
+Argentina,Spain,0.93,1.70,2.99,1.78,3.28,5.75
+Argentina,Germany,0.73,2.16,5.92,1.41,4.15,11.38

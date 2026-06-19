@@ -1,0 +1,21 @@
+# 秘密(APIキー等)— 絶対に公開しない
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.Python
+venv/
+.venv/
+
+# キャッシュ・実行時取得データ(再生成可能)
+.cache/
+winner_results.csv
+*.clean.csv
+ev_input.csv
+ev_pro_input.csv
+clv_log.csv
+
+# OS
+.DS_Store

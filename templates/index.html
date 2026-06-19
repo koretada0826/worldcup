@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WINNER お得判定ツール</title>
+<style>
+  :root{--bg:#0f1722;--card:#19222f;--card2:#202b3a;--line:#2d3a4c;--fg:#eaf1f8;
+        --mut:#93a2b4;--blue:#4aa8ff;--green:#34d27b;--amber:#f5c451;--red:#f06a5b;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font-family:-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;line-height:1.5}
+  .wrap{max-width:860px;margin:0 auto;padding:0 18px 90px}
+  header{text-align:center;padding:30px 18px 18px}
+  header h1{margin:0;font-size:24px}
+  header .sub{color:var(--mut);font-size:14px;margin-top:6px}
+  /* 使い方ガイド */
+  .guide{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
+  .guide div{background:var(--card);border:1px solid var(--line);border-radius:10px;
+             padding:10px 14px;font-size:13px;color:var(--mut);flex:1;min-width:160px;text-align:center}
+  .guide b{color:var(--fg)}
+  /* カード */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+        padding:18px 20px;margin:16px 0}
+  .step{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+  .step .n{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#04121f;
+           font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .step h2{margin:0;font-size:17px}
+  .step .hint{color:var(--mut);font-size:12px;margin-left:auto}
+  label{font-size:13px;color:var(--mut)}
+  select,input{background:#0e1620;color:var(--fg);border:1px solid var(--line);
+               border-radius:8px;padding:9px 10px;font-size:14px}
+  select{min-width:150px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .btn{background:var(--blue);color:#04121f;border:0;border-radius:9px;padding:11px 20px;
+       font-weight:800;cursor:pointer;font-size:14px}
+  .btn.big{width:100%;padding:14px;font-size:16px}
+  .btn.ghost{background:#26303f;color:var(--fg)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .note{color:var(--mut);font-size:13px;margin-top:10px}
+  .vs{font-size:18px;color:var(--mut);font-weight:700;margin:0 4px}
+  /* 対戦表示 */
+  .match{display:flex;align-items:center;justify-content:center;gap:14px;
+         font-size:20px;font-weight:800;margin:6px 0 16px;flex-wrap:wrap}
+  /* 結果バナー */
+  .verdict-banner{border-radius:12px;padding:16px 18px;margin:4px 0 16px;font-size:15px}
+  .vb-buy{background:rgba(52,210,123,.14);border:1px solid rgba(52,210,123,.5)}
+  .vb-skip{background:rgba(245,196,81,.12);border:1px solid rgba(245,196,81,.45)}
+  .vb-buy b{color:var(--green);font-size:20px}
+  .vb-skip b{color:var(--amber)}
+  /* スコア表 */
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:center;font-size:14px}
+  th{color:var(--mut);font-weight:600;font-size:12px}
+  td.score{text-align:left;font-weight:700;font-size:15px}
+  .bar{height:8px;border-radius:5px;background:#0e1620;overflow:hidden;width:96px;display:inline-block;vertical-align:middle}
+  .bar i{display:block;height:100%;background:var(--blue)}
+  .pcell{display:flex;align-items:center;gap:8px;justify-content:center}
+  .oddsin{width:78px;text-align:center}
+  .mark{font-size:18px;font-weight:800}
+  .v-best .mark,.v-best .pc{color:var(--green)} .v-good .mark,.v-good .pc{color:#86e0ad}
+  .v-even .mark{color:var(--mut)} .v-bad .mark{color:var(--red)}
+  tr.v-best{background:rgba(52,210,123,.12)} tr.v-good{background:rgba(52,210,123,.05)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--mut);font-size:12px;margin-top:12px}
+  .legend b{color:var(--fg)}
+  /* 折りたたみ */
+  details.adv{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+  details.adv>summary{cursor:pointer;color:var(--blue);font-size:14px;font-weight:600;list-style:none}
+  details.adv>summary::before{content:"▸ ";}
+  details.adv[open]>summary::before{content:"▾ ";}
+  .advbody{margin-top:12px}
+  .help{display:inline-block;width:16px;height:16px;border-radius:50%;background:#33415a;
+        color:#cfe0f2;font-size:11px;text-align:center;line-height:16px;cursor:help;margin-left:4px}
+  .tag{display:inline-block;background:#26303f;color:var(--mut);border-radius:6px;
+       padding:2px 8px;font-size:12px;margin-left:6px}
+  .muted{color:var(--mut);font-size:13px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>⚽ WINNER お得判定ツール</h1>
+    <div class="sub">「このスコア、配当に対して買う価値ある？」を、過去の成績から判定します</div>
+    <div class="guide">
+      <div><b>① 試合を選ぶ</b><br>対戦カードを選択</div>
+      <div><b>② 配当を入れる</b><br>WINNERのオッズを入力</div>
+      <div><b>③ 判定を見る</b><br>◎○△✕で買い時が分かる</div>
+    </div>
+  </header>
+
+  <!-- STEP 1 -->
+  <div class="card">
+    <div class="step"><span class="n">1</span><h2>過去の成績を読み込む</h2>
+      <span class="hint">最初に1回だけ</span></div>
+    <div class="row">
+      <label>大会</label>
+      <select id="competition">
+        {% for code,c in competitions.items() %}
+        <option value="{{code}}" data-season="{{c.default_season}}">{{c.name}}</option>
+        {% endfor %}
+      </select>
+      <label>シーズン</label><input type="number" id="season" style="width:90px">
+      <button class="btn" id="loadBtn">読み込む</button>
+    </div>
+    <div class="note" id="loadStatus">※ ボタンを押すと過去試合を読み込みます。データが無くてもサンプルで試せます。</div>
+  </div>
+
+  <!-- 全自動EV -->
+  <div class="card" id="autoCard" style="border-color:#2c5a7a">
+    <div class="step"><span class="n">🤖</span><h2>発売中の全試合を自動でEV判定</h2>
+      <span class="hint">WINNER配当×海外シャープを自動取得</span></div>
+    <div class="row">
+      <button class="btn" id="autoBtn">🤖 いま発売中の全試合を自動EV</button>
+      <span class="note" id="autoStatus" style="margin-left:10px"></span>
+    </div>
+    <div id="autoResult"></div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card hidden" id="fxCard">
+    <div class="step"><span class="n">2</span><h2>対戦カードを選ぶ</h2>
+      <span class="hint">ホーム＝先攻/左側</span></div>
+    <div class="row" style="justify-content:center">
+      <select id="home"></select><span class="vs">VS</span><select id="away"></select>
+    </div>
+
+    <details class="adv">
+      <summary>試合の環境を反映する（任意）<span class="tag">標高・暑さで強さが変わる</span></summary>
+      <div class="advbody">
+        <p class="muted">高地や猛暑は結果に影響します。分かる範囲で入れると予想が少し賢くなります（空欄でOK）。</p>
+        <div class="row">
+          <label>標高(m)</label><input type="number" id="alt" placeholder="例: 2240" style="width:100px">
+          <label>気温(℃)</label><input type="number" id="temp" placeholder="例: 30" style="width:90px">
+          <label>湿度(%)</label><input type="number" id="humidity" placeholder="例: 70" style="width:90px">
+          <label>開催地</label>
+          <select id="confed"><option value="">指定なし</option>
+            <option value="SA">南米</option><option value="EU">ヨーロッパ</option>
+            <option value="NA">北中米</option><option value="AS">アジア</option><option value="AF">アフリカ</option></select>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <span class="muted">気温・湿度を自動で：</span>
+          <label>緯度</label><input type="number" id="lat" style="width:90px" placeholder="lat">
+          <label>経度</label><input type="number" id="lon" style="width:90px" placeholder="lon">
+          <label>日付</label><input type="date" id="wdate">
+          <button class="btn ghost" id="wxBtn">気象を取得</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="adv">
+      <summary>海外の予想と比べる（任意）<span class="tag">プロのオッズと比較</span></summary>
+      <div class="advbody">
+        <p class="muted">海外ブックメーカーの勝敗オッズを入れると、WINNERが「海外より割が良いか」も分かります。</p>
+        <div class="row">
+          <button class="btn ghost" id="bookBtn">海外オッズを自動取得</button>
+          <select id="bookEvent" class="hidden" style="max-width:300px"></select>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label>海外 ホーム勝</label><input type="number" step="0.01" id="bH" style="width:80px">
+          <label>引分</label><input type="number" step="0.01" id="bD" style="width:80px">
+          <label>アウェイ勝</label><input type="number" step="0.01" id="bA" style="width:80px">
+        </div>
+        <div class="note" id="bookStatus"></div>
+      </div>
+    </details>
+
+    <button class="btn big" id="predictBtn" style="margin-top:16px">この試合を予想する →</button>
+  </div>
+
+  <!-- STEP 3 結果 -->
+  <div class="card hidden" id="resCard">
+    <div class="step"><span class="n">3</span><h2>配当を入れて判定を見る</h2>
+      <span class="hint">入力するとその場で判定</span></div>
+    <div class="match" id="matchTitle"></div>
+    <div id="banner"></div>
+    <p class="muted">各スコアの「なりそう度」を予想しました。WINNERで見た<b style="color:var(--fg)">配当（◯倍）</b>を入れると、お得かどうかを判定します。</p>
+    <table id="scoreTable">
+      <thead><tr>
+        <th class="score" style="text-align:left">スコア</th>
+        <th>この結果に<br>なりそう度
+          <span class="help" title="過去の成績から予想した、その通りになる確率です">?</span></th>
+        <th>WINNERの配当<br>（◯倍）</th>
+        <th>判定
+          <span class="help" title="◎=大きくお得 / ○=お得 / △=ほぼ互角 / ✕=割に合わない。配当が「なりそう度」に対して高いほどお得です">?</span></th>
+      </tr></thead>
+      <tbody id="scoreBody"></tbody>
+    </table>
+    <div class="legend">
+      <span><b>◎</b> 大きくお得</span><span><b>○</b> お得</span>
+      <span><b>△</b> ほぼ互角</span><span><b>✕</b> 割に合わない</span>
+      <span class="muted">｜判定 = なりそう度 × 配当。1.0倍を超えると理論上プラス。</span>
+    </div>
+    <div id="extra"></div>
+  </div>
+
+  <!-- 上級者向け -->
+  <div class="card hidden" id="csvCard">
+    <details class="adv" style="border:0;padding:0;margin:0">
+      <summary>たくさんの試合をまとめて判定する（上級者向け・CSV）</summary>
+      <div class="advbody">
+        <p class="muted">列: <code>home,away,[alt,temp,humidity,confed,]&lt;スコアid…&gt;</code>。
+          「サンプルを入れる」で形が分かります。</p>
+        <textarea id="csvText" rows="4" style="width:100%;background:#0e1620;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px"></textarea>
+        <div class="row" style="margin-top:8px">
+          <input type="file" id="csvFile" accept=".csv">
+          <button class="btn" id="csvBtn">まとめて判定</button>
+          <button class="btn ghost" id="dlSample">サンプルを入れる</button>
+        </div>
+        <div id="csvResults" style="margin-top:12px"></div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<script>
+const OUTCOMES = {{ outcomes|tojson }};
+let TEAMS=[], NAMEMAP={}, BOOK_EVENTS=[], LAST=null;
+const $=s=>document.querySelector(s);
+const pct=x=>(x*100).toFixed(1)+"%";
+const jpRes=k=>({H:"ホーム勝ち",D:"引き分け",A:"アウェイ勝ち"}[k]||k);
+const jpTeam=t=>NAMEMAP[t]||t;
+const numOrNull=v=>v===""?null:+v;
+
+$("#competition").addEventListener("change",e=>{$("#season").value=e.target.selectedOptions[0].dataset.season;});
+$("#season").value=$("#competition").selectedOptions[0].dataset.season;
+// 値は英語(モデル用)、表示は日本語
+const fillTeams=sel=>sel.innerHTML=TEAMS.map(t=>`<option value="${t}">${jpTeam(t)}</option>`).join("");
+
+// 配当→判定
+function verdict(ev){
+  if(ev>=0.20) return {mark:"◎",cls:"v-best",text:"大きくお得"};
+  if(ev>=0.05) return {mark:"○",cls:"v-good",text:"お得"};
+  if(ev>=-0.05) return {mark:"△",cls:"v-even",text:"ほぼ互角"};
+  return {mark:"✕",cls:"v-bad",text:"割に合わない"};
+}
+
+$("#autoBtn").addEventListener("click",async()=>{
+  $("#autoBtn").disabled=true; $("#autoStatus").textContent="取得中…(WINNER発売中＋海外オッズ、20秒ほど)";
+  try{
+    const d=await post("/api/auto_ev",{});
+    if(!d.ok){ $("#autoStatus").textContent="取得失敗: "+(d.note||""); return; }
+    $("#autoStatus").innerHTML=`発売中 <b>${d.count}</b>試合 / +EVスポット <b style="color:var(--green)">${d.spots.length}</b>件`;
+    let h="";
+    if(d.spots.length){
+      h+=`<div class="card" style="border-color:var(--green);margin-top:12px"><b style="color:var(--green)">★ +EVスポット（＝この“流し”を買う）</b>
+        <table style="width:100%;margin-top:8px"><thead><tr><th style="text-align:left">試合</th><th>スコア</th><th>真確率</th><th>WINNER配当</th><th>EV</th><th>推奨額(資金比)</th></tr></thead><tbody>`+
+        d.spots.map(s=>`<tr><td style="text-align:left">${s.match}</td><td class="score">${s.score}</td><td>${(s.p*100).toFixed(0)}%</td><td>${s.odds}倍</td><td style="color:var(--green)"><b>+${(s.ev*100).toFixed(0)}%</b></td><td>${((s.kelly||0)*100).toFixed(1)}%</td></tr>`).join("")+
+        `</tbody></table><div class="note" style="margin-top:6px">↑この一覧を“別々の試合に分散して”買うのが正しい流し。各「推奨額」は資金に対する割合(1/4ケリー・上限2%)。</div></div>`;
+    }else{
+      h+=`<div class="note" style="margin-top:12px">＋EVスポットなし。控除約50%のWINNERでは普通です（無理に買わないのが正解）。</div>`;
+    }
+    h+=d.results.map(r=>{
+      if(!r.rows||!r.rows.length) return `<details class="adv"><summary>${r.home} vs ${r.away} — ${r.note||"対象外"}</summary></details>`;
+      const rows=r.rows.map(x=>`<tr><td class="score">${x.label}</td><td>${(x.p*100).toFixed(0)}%</td><td>${x.odds}倍</td><td style="color:${x.ev>0?'var(--green)':'var(--muted)'}">${x.ev>=0?'+':''}${(x.ev*100).toFixed(0)}%</td></tr>`).join("");
+      return `<details class="adv"><summary>${r.home} vs ${r.away}（更新 ${(r.update||"").slice(-12)}）</summary>
+        <div class="advbody"><table style="width:100%"><thead><tr><th class="score" style="text-align:left">スコア</th><th>真確率</th><th>WINNER配当</th><th>EV</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+    }).join("");
+    $("#autoResult").innerHTML=h;
+  }catch(e){ $("#autoStatus").textContent="エラー: "+e.message; }
+  finally{ $("#autoBtn").disabled=false; }
+});
+
+$("#loadBtn").addEventListener("click",async()=>{
+  $("#loadBtn").disabled=true; $("#loadStatus").textContent="読み込み中…";
+  try{
+    const d=await post("/api/load",{competition:$("#competition").value,season:+$("#season").value});
+    if(!d.ok)throw new Error(d.error);
+    TEAMS=d.teams; NAMEMAP=d.names_jp||{}; fillTeams($("#home")); fillTeams($("#away"));
+    if($("#away").options[1])$("#away").selectedIndex=1;
+    const tag={api:"実データ",cache:"保存データ",demo:"サンプルデータ"}[d.source]||d.source;
+    $("#loadStatus").innerHTML=`✅ <b style="color:var(--fg)">${d.competition} ${d.season}</b> を読み込みました（${tag}・${d.num_matches}試合）。下で対戦カードを選んでください。`;
+    $("#fxCard").classList.remove("hidden"); $("#csvCard").classList.remove("hidden");
+    $("#fxCard").scrollIntoView({behavior:"smooth"});
+  }catch(e){ $("#loadStatus").textContent="うまく読み込めませんでした: "+e.message; }
+  finally{ $("#loadBtn").disabled=false; }
+});
+
+$("#wxBtn").addEventListener("click",async()=>{
+  const lat=$("#lat").value,lon=$("#lon").value;
+  if(!lat||!lon){alert("緯度・経度を入れてください");return;}
+  $("#wxBtn").textContent="取得中…";
+  const d=await post("/api/weather",{lat:+lat,lon:+lon,date:$("#wdate").value||null});
+  $("#wxBtn").textContent="気象を取得";
+  if(!d.ok){alert("気象を取得できませんでした");return;}
+  $("#temp").value=d.temp; if(d.humidity!=null)$("#humidity").value=d.humidity;
+});
+
+$("#bookBtn").addEventListener("click",async()=>{
+  $("#bookStatus").textContent="取得中…";
+  const d=await post("/api/bookmaker",{});
+  $("#bookStatus").textContent=d.note||"";
+  BOOK_EVENTS=d.events||[];
+  if(BOOK_EVENTS.length){
+    const s=$("#bookEvent"); s.classList.remove("hidden");
+    s.innerHTML=`<option value="">試合を選んで自動入力</option>`+
+      BOOK_EVENTS.map((e,i)=>`<option value="${i}">${jpTeam(e.home)} vs ${jpTeam(e.away)}</option>`).join("");
+  }
+});
+const TEAM_ALIAS={"USA":"United States","South Korea":"South Korea","Turkiye":"Turkey"};
+$("#bookEvent").addEventListener("change",e=>{
+  const ev=BOOK_EVENTS[+e.target.value]; if(!ev)return;
+  const hn=TEAM_ALIAS[ev.home]||ev.home, an=TEAM_ALIAS[ev.away]||ev.away;
+  if(TEAMS.includes(hn))$("#home").value=hn;
+  if(TEAMS.includes(an))$("#away").value=an;
+  $("#bH").value=ev.odds.H; $("#bD").value=ev.odds.D; $("#bA").value=ev.odds.A;
+});
+
+$("#predictBtn").addEventListener("click",async()=>{
+  const env={alt:numOrNull($("#alt").value),temp:numOrNull($("#temp").value),
+             humidity:numOrNull($("#humidity").value),confed:$("#confed").value||null};
+  const book_odds={}; ["H","D","A"].forEach(k=>{const v=$("#b"+k).value; if(v)book_odds[k]=+v;});
+  const fx={home:$("#home").value,away:$("#away").value,winner_odds:{},book_odds,env};
+  const d=await post("/api/score_predict",{fixtures:[fx]});
+  if(!d.ok){alert(d.error);return;}
+  LAST=d.results[0]; renderResult(LAST);
+  $("#resCard").classList.remove("hidden");
+  $("#resCard").scrollIntoView({behavior:"smooth"});
+});
+
+function renderResult(r){
+  $("#matchTitle").innerHTML=`${jpTeam(r.home)} <span class="vs">VS</span> ${jpTeam(r.away)}`;
+  // なりそう度の高い順に並べる
+  const rows=[...r.rows].sort((a,b)=>b.prob-a.prob);
+  const maxP=Math.max(...rows.map(o=>o.prob));
+  $("#scoreBody").innerHTML=rows.map(o=>`
+    <tr data-oid="${o.id}" data-prob="${o.prob}">
+      <td class="score">${o.label}</td>
+      <td><div class="pcell"><span class="bar"><i style="width:${(o.prob/maxP*100).toFixed(0)}%"></i></span>
+          <span class="pc">${pct(o.prob)}</span></div></td>
+      <td><input type="number" step="0.01" class="oddsin" placeholder="--" data-oid="${o.id}"></td>
+      <td class="vcell muted">${o.prob>0?(1/o.prob).toFixed(1)+"倍超で買い":"-"}</td>
+    </tr>`).join("");
+  document.querySelectorAll(".oddsin").forEach(inp=>inp.addEventListener("input",recompute));
+  // 環境・海外の補足
+  renderExtra(r);
+  updateBanner();
+}
+
+function recompute(){
+  const trs=[...document.querySelectorAll("#scoreBody tr")];
+  // 群衆確率と実効控除: 入力済みオッズの Σ(1/odds)
+  let invSum=0,nOdds=0;
+  trs.forEach(tr=>{const o=+tr.querySelector(".oddsin").value; if(o>0){invSum+=1/o;nOdds++;}});
+  const takeout=(nOdds>=3&&invSum>0)?(1-1/invSum):null;
+  trs.forEach(tr=>{
+    const prob=+tr.dataset.prob;
+    const inp=tr.querySelector(".oddsin");
+    const cell=tr.querySelector(".vcell");
+    tr.className="";
+    const o=+inp.value;
+    if(!o||o<=0){ cell.className="vcell muted"; cell.innerHTML=prob>0?(1/prob).toFixed(1)+"倍超で買い":"-"; return; }
+    const ev=prob*o-1;
+    const v=verdict(ev);
+    tr.classList.add(v.cls);
+    cell.className="vcell "+v.cls;
+    const sign=ev>=0?"+":"";
+    let extra="";
+    if(takeout!==null){
+      const crowd=(1/o)/invSum, ratio=prob/crowd;
+      extra=`<br><span class="muted">群衆 ${pct(crowd)}／真の確率は群衆の <b style="color:var(--fg)">${ratio.toFixed(2)}倍</b></span>`;
+    }
+    cell.innerHTML=`<span class="mark">${v.mark}</span> ${v.text}<br><span class="muted">お得度 ${sign}${(ev*100).toFixed(0)}%</span>${extra}`;
+  });
+  updateBanner(takeout,invSum);
+}
+
+function updateBanner(takeout,invSum){
+  let best=null;
+  document.querySelectorAll("#scoreBody tr").forEach(tr=>{
+    const o=+tr.querySelector(".oddsin").value; if(!o||o<=0)return;
+    const prob=+tr.dataset.prob, ev=prob*o-1;
+    if(best===null||ev>best.ev) best={ev,label:tr.querySelector(".score").textContent,odds:o,prob};
+  });
+  const b=$("#banner");
+  let head="";
+  if(takeout!=null){
+    head=`<div class="muted" style="margin-bottom:8px;font-size:13px">
+      WINNER実効控除 <b style="color:var(--fg)">${(takeout*100).toFixed(0)}%</b>
+      ／ +EVに必要な「真の確率÷群衆確率」が <b style="color:var(--fg)">${invSum.toFixed(2)}倍</b>超で初めて買い</div>`;
+  }
+  if(!best){ b.innerHTML=head; return; }
+  if(best.ev>=0.05){
+    b.className="verdict-banner vb-buy";
+    b.innerHTML=head+`🎯 狙うならこれ → <b>${best.label}</b>（配当 ${best.odds}倍）<br>
+      <span class="muted">なりそう度 ${pct(best.prob)} に対し配当が高め。お得度 <b style="color:var(--green)">+${(best.ev*100).toFixed(0)}%</b></span>`;
+  }else{
+    b.className="verdict-banner vb-skip";
+    b.innerHTML=head+`🤔 <b>今回は「買い」と言える選択肢はなさそう</b>です。<br>
+      <span class="muted">配当が「なりそう度」に見合っていません。見送りが無難。</span>`;
+  }
+}
+
+function renderExtra(r){
+  let html="";
+  // 【本質】確率の基準が何か(自前モデル or 海外ブック=シャープ)を明示
+  if(r.prob_source==='sharp'){
+    html+=`<div class="adv" style="padding:10px 12px;border-left:3px solid var(--green)">
+      📊 確率の基準: <b style="color:var(--green)">海外ブック(シャープ)</b>
+      <span class="muted">— ブック1X2をde-vigしてλ${r.lambdas?r.lambdas[0]+'-'+r.lambdas[1]:''}を逆算、各スコアの“真の確率”に変換。
+      WINNER(群衆)の歪みを突くEVになっています。</span></div>`;
+  }else{
+    html+=`<div class="adv" style="padding:10px 12px;border-left:3px solid var(--muted)">
+      📊 確率の基準: <b>自前モデル(過去成績)</b>
+      <span class="muted">— 下の「海外の予想と比べる」に勝敗オッズ(ホーム勝/分/アウェイ勝)を入れると、
+      基準がシャープ市場に変わりEVの精度が上がります。</span></div>`;
+  }
+  if(r.env){const e=r.env;
+    const eff=(t)=>t>1.02?"↑有利":t<0.98?"↓不利":"±変化なし";
+    html+=`<details class="adv"><summary>試合環境の影響</summary><div class="advbody muted">
+      会場: 標高${e.venue.alt??"-"}m / 気温${e.venue.temp??"-"}℃ / 湿度${e.venue.humidity??"-"}%<br>
+      ${r.home}: <b style="color:var(--fg)">${eff(e.home.total)}</b>（×${e.home.total}）／
+      ${r.away}: <b style="color:var(--fg)">${eff(e.away.total)}</b>（×${e.away.total}）</div></details>`;
+  }
+  if(r.book){const b=r.book;
+    const dv=["H","D","A"].map(k=>{const x=b.divergence[k]; if(!x||x.book_fair==null)return"";
+      const edge=x.edge; const ok=edge!=null&&edge>0;
+      return `<tr><td class="score">${jpRes(k)}</td><td>${pct(x.book_fair)}</td>
+        <td>${pct(b.model_wdl[k])}</td>
+        <td class="${ok?'v-best':'v-bad'}"><span class="mark">${ok?'◎':'✕'}</span> ${ok?'海外より割安':'海外より割高'}</td></tr>`;}).join("");
+    html+=`<details class="adv" open><summary>海外の予想との比較（勝敗ベース）</summary>
+      <div class="advbody"><p class="muted">海外プロの見立て(公正確率)と、このツールの予想を並べました。</p>
+      <table><thead><tr><th class="score" style="text-align:left">結果</th><th>海外の見立て</th><th>ツール予想</th><th>WINNERは…</th></tr></thead>
+      <tbody>${dv}</tbody></table></div></details>`;
+  }
+  $("#extra").innerHTML=html;
+}
+
+// CSV
+$("#csvFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();rd.onload=()=>$("#csvText").value=rd.result;rd.readAsText(f);});
+$("#dlSample").addEventListener("click",()=>{
+  const ids=OUTCOMES.map(o=>o.id).join(",");
+  $("#csvText").value=`home,away,alt,temp,humidity,confed,${ids}\nBrazil,Japan,40,28,65,AS,`+OUTCOMES.map(()=>"").join(",");
+});
+$("#csvBtn").addEventListener("click",async()=>{
+  const text=$("#csvText").value.trim(); if(!text){alert("CSVを入れてください");return;}
+  const imp=await fetch("/api/import_csv",{method:"POST",headers:{"Content-Type":"text/plain"},body:text}).then(r=>r.json());
+  if(!imp.ok){alert("CSVを読み取れませんでした");return;}
+  const d=await post("/api/score_predict",{fixtures:imp.fixtures});
+  $("#csvResults").innerHTML=`<div class="muted" style="margin-bottom:8px">${imp.count}試合を予想しました（なりそうな最頻スコア順）</div>`+
+    d.results.map(r=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)">
+      <b>${r.home} vs ${r.away}</b> <span class="muted">→ 一番ありそうなスコア: <b style="color:var(--fg)">${r.top_score}</b>（勝敗: ホーム${pct(r.wdl.H)}/分${pct(r.wdl.D)}/アウェイ${pct(r.wdl.A)}）</span></div>`).join("");
+});
+
+async function post(url,body){
+  return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>r.json());
+}
+</script>
+</body>
+</html>
