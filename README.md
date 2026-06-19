@@ -34,12 +34,20 @@ The Odds API キー: https://the-odds-api.com で無料登録（500回/月）。
 
 ## Web公開（デプロイ）
 
-`gunicorn` + `Procfile` 同梱。Render など無料PaaSにそのまま載ります。
+`gunicorn` + `Procfile` + `render.yaml` 同梱。**ボタン1つでデプロイ**できます。
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/USERNAME/REPO)
+
+↑ GitHub にプッシュ後、URL の `USERNAME/REPO` を自分のものに書き換えると、
+このボタンを押すだけで Render が自動構築します（環境変数 `ODDS_API_KEY` だけ入力）。
+
+手動でやる場合:
 1. このリポジトリを GitHub にプッシュ
-2. [Render](https://render.com) で「New Web Service」→ リポジトリを選択
-3. Build: `pip install -r requirements.txt` / Start: `gunicorn app:app`
-4. 環境変数 `ODDS_API_KEY` を設定（**.env はコミットしない**）
+2. [Render](https://render.com) で「New Web Service」→ リポジトリを選択（`render.yaml`を自動認識）
+3. 環境変数 `ODDS_API_KEY` を設定（**.env はコミットしない**）
+
+> 別の手も:「git URL を貼ると動く」系（Replit の Import from GitHub 等）でも起動できますが、
+> いずれも WINNER スクレイプは海外IPだと不可。海外オッズEV・W杯予想は動きます。
 
 > 注: WINNER発売中オッズのスクレイプ（🤖）は公式サイトが日本国内向けのため、
 > 海外のクラウドからは取得できない場合があります。海外オッズEV・過去データ予想は動きます。
