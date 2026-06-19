@@ -52,11 +52,12 @@ def calibrate_lambda(pH, pA, rho=-0.05, line=None, p_over=None,
         lh, la = np.exp(x[0]), np.exp(x[1])
         rr = float(np.clip(x[2], -0.2, 0.15)) if fit_rho else rho
         m = score_model.score_matrix(lh, la, rho=rr, max_goals=10)
-        l = (np.tril(m, -1).sum() - pH) ** 2 + (np.triu(m, 1).sum() - pA) ** 2
+        # 1X2(取引所=最も真実に近い)を最優先。総得点/点差は分布の形を補う副次制約。
+        l = 3.0 * ((np.tril(m, -1).sum() - pH) ** 2 + (np.triu(m, 1).sum() - pA) ** 2)
         if line is not None and p_over is not None:
-            l += 1.5 * (m[_tot > line].sum() - p_over) ** 2
+            l += 1.0 * (m[_tot > line].sum() - p_over) ** 2
         if hcap is not None and p_cover is not None:
-            l += 1.5 * (m[_mar > -hcap].sum() - p_cover) ** 2
+            l += 1.0 * (m[_mar > -hcap].sum() - p_cover) ** 2
         return l
     x0 = [np.log(1.3), np.log(1.1), rho]
     r = minimize(loss, x0, method="Nelder-Mead",
